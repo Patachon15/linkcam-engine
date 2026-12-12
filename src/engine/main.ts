@@ -15,7 +15,7 @@ import { ThrowWindows, type WindowResult } from '../server/scoring/throwWindow';
 import { DartTracker, type ScoredDart } from '../server/scoring/tracker';
 import { lensForCamera, loadSettings, saveSettings, setLensForCamera } from '../client/lib/scorerStorage';
 
-const ENGINE_VERSION = '0.1.0';
+const ENGINE_VERSION = '0.1.1';
 const DEVICE = 'phone';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -153,6 +153,10 @@ function draw() {
 let runtime: VisionRuntime | null = null;
 let running = false;
 let lastSeen = 0;
+let frames = 0;
+let accel = '';
+let lastError = '';
+const diag = $('diag');
 
 function getRuntime(): VisionRuntime {
   if (runtime) return runtime;
@@ -165,8 +169,22 @@ function getRuntime(): VisionRuntime {
       windows.add({ deviceId: DEVICE, tips });
     },
     onStatus: (s) => {
-      if (s.stage === 'error') setStatus(s.text, 'warn');
-      else if (s.stage === 'model') setStatus('Modèle : ' + s.text);
+      if (s.stage === 'error') { lastError = s.text; setStatus('Erreur : ' + s.text, 'warn'); }
+      else if (s.stage === 'model') { accel = s.text; setStatus('Modèle : ' + s.text); }
+    },
+    onFrame: (f) => {
+      // Diagnostic : ce que le modèle voit à chaque analyse.
+      frames++;
+      const board = new Map<number, number>();
+      let tips = 0;
+      for (const k of f.keypoints) {
+        if (k[3] >= 0 && k[3] <= 7) board.set(k[3], Math.max(board.get(k[3]) ?? 0, k[2]));
+        else if (k[3] === 8 && k[2] >= 0.8) tips++;
+      }
+      const sure = [...board.values()].filter((c) => c >= 0.85).length;
+      const best = board.size ? Math.max(...board.values()) : 0;
+      diag.textContent = `Analyse n° ${frames} · repères de la cible : ${sure}/8 sûrs (${board.size} vus, meilleur ${Math.round(best * 100)} %) · pointes : ${tips} · ${Math.round(f.ms)} ms · ${f.accelerator}` +
+        (f.result ? ' · cible calculée ✓' : ' · cible pas calculée');
     },
   });
   return runtime;
@@ -234,6 +252,12 @@ zoom.addEventListener('input', () => {
   zoomV.textContent = '×' + Number(zoom.value).toFixed(1);
   void runtime?.camera.applyZoom(Number(zoom.value));
 });
+
+// Tant que la cible n'est pas repérée, on analyse une image toutes les 1,5 s
+// (sinon l'analyse ne part que sur un mouvement).
+setInterval(() => {
+  if (running && Date.now() - lastSeen > 3000) void runtime?.infer();
+}, 1500);
 
 // Si la cible n'a plus été repérée depuis un moment, on le signale.
 setInterval(() => {
