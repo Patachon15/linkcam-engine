@@ -1,0 +1,22 @@
+:root{--bg:#0a0b22;--panel:#121433;--line:#2b3157;--txt:#f2f5ff;--dim:#8d97b8;--cyan:#2ef2ff;--pink:#ff2bd6;--ok:#3dff9a;--warn:#ffb020}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}header b{font-size:18px}
+.tag{color:var(--dim);font-size:13px}#link{margin-left:auto}
+.pill{display:inline-block;padding:4px 10px;border-radius:999px;border:1px solid var(--line);font-size:13px;background:#0008}
+.pill.ok{color:var(--ok);border-color:#3dff9a66}.pill.warn{color:var(--warn);border-color:#ffb02066}
+main{display:flex;gap:14px;padding:12px;min-height:calc(100% - 50px)}
+.view{position:relative;flex:1.4;min-width:0;background:#000;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+video{width:100%;height:100%;object-fit:contain;max-height:80vh}
+#board{position:absolute;left:10px;top:10px}
+.side{flex:1;min-width:260px;display:flex;flex-direction:column;gap:10px}
+.row{display:flex;flex-direction:column;gap:4px}label{color:var(--dim);font-size:13px}
+select,input[type=text],#code{height:40px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--txt);padding:0 10px;font-size:15px}
+.inline{display:flex;gap:8px}.inline input{flex:1;text-transform:uppercase}
+button{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--txt);font-weight:700;font-size:15px;cursor:pointer;padding:0 14px}
+button.go{background:linear-gradient(90deg,var(--cyan),#b06bff);color:#0a0b22;border:0}button.ghost{background:transparent}
+input[type=range]{width:100%}
+.darts{display:flex;gap:12px;align-items:center}#mini{width:150px;height:150px;flex:none}
+#list{margin:0;padding-left:20px;font-size:22px;font-weight:800;color:var(--pink)}
+.status{margin:0;color:var(--dim)}.status.ok{color:var(--ok)}.status.warn{color:var(--warn)}
+.legal{margin-top:auto;font-size:12px;color:var(--dim)}.legal a{color:var(--cyan)}
+@media (orientation:portrait),(max-width:760px){main{flex-direction:column}.view{min-height:45vh}}
